@@ -2,19 +2,21 @@ import i18n from 'i18next'
 import { initReactI18next } from 'react-i18next'
 import { loadAppPreferences, updateAppPreferences } from '../lib/appPreferences.ts'
 import { setApiLanguage } from '../lib/api.ts'
-import { LANGUAGES, resolveLanguage } from './languages.ts'
+import { getInitialLanguage, LANGUAGES, resolveLanguage } from './languages.ts'
 import enCommon from './locales/en/common.json'
 import jaCommon from './locales/ja/common.json'
 import jaCities from './locales/ja/cities.json'
 
-const savedLanguage = loadAppPreferences().language ?? 'en'
+const savedLanguage = loadAppPreferences().language
+const browserLanguage = typeof navigator === 'undefined' ? undefined : navigator.language
+const initialLanguage = getInitialLanguage(savedLanguage, browserLanguage)
 
 void i18n.use(initReactI18next).init({
   resources: {
     en: { common: enCommon },
     ja: { common: jaCommon, cities: jaCities },
   },
-  lng: savedLanguage,
+  lng: initialLanguage,
   fallbackLng: 'en',
   supportedLngs: Object.keys(LANGUAGES),
   defaultNS: 'common',

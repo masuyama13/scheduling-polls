@@ -14,3 +14,7 @@ export function resolveLanguage(value: string | undefined): Language {
   if (value?.toLowerCase().startsWith('ja')) return 'ja'
   return 'en'
 }
+
+export function getInitialLanguage(savedLanguage: Language | undefined, browserLanguage: string | undefined): Language {
+  return savedLanguage ?? resolveLanguage(browserLanguage)
+}
