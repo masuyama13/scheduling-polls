@@ -31,7 +31,7 @@ export default function HomePage() {
 
   return (
     <div className="home-page text-content-primary w-full">
-      <SeoMetadata title={t('home.seo.title')} description={t('home.seo.description')} path="/" />
+      <SeoMetadata title={t('home.seo.title')} description={t('home.seo.description')} path="/" brandFirst />
       {notice && <Snackbar message={notice} onDismiss={() => setNotice(null)} />}
       <WorldClock
         candidates={candidateInstants}

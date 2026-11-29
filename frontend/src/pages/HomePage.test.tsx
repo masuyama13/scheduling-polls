@@ -22,6 +22,7 @@ describe('HomePage', () => {
     expect(screen.getByRole('button', { name: '都市を追加' })).toBeInTheDocument()
     expect(screen.getByLabelText('イベント名')).toBeInTheDocument()
     expect(screen.getByText('選択日時')).toBeInTheDocument()
+    expect(document.title).toBe('CrossTimely | グローバル日程調整ツール')
   })
 
   it('shows the World Clock and keeps the event form without showing AppIntro', () => {
@@ -36,6 +37,7 @@ describe('HomePage', () => {
     expect(screen.getByRole('region', { name: 'Selected times' })).toBeInTheDocument()
     expect(screen.getByText(/No times selected yet/)).toBeInTheDocument()
     expect(screen.queryByText('Simple schedule coordination')).not.toBeInTheDocument()
+    expect(document.title).toBe('CrossTimely | Schedule across time zones')
   })
 
   it('shows and consumes a navigation notice', () => {

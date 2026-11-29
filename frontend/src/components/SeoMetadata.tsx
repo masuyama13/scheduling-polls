@@ -6,6 +6,7 @@ type SeoMetadataProps = {
   description: string
   path?: string
   noindex?: boolean
+  brandFirst?: boolean
 }
 
 const SITE_URL = 'https://crosstimely.com'
@@ -23,10 +24,16 @@ function updateMeta(attribute: 'name' | 'property', key: string, content: string
   meta.content = content
 }
 
-export default function SeoMetadata({ title, description, path, noindex = false }: SeoMetadataProps) {
+export default function SeoMetadata({
+  title,
+  description,
+  path,
+  noindex = false,
+  brandFirst = false,
+}: SeoMetadataProps) {
   useEffect(() => {
     const previousTitle = document.title
-    const pageTitle = title === null ? null : `${title} | ${SERVICE_NAME}`
+    const pageTitle = title === null ? null : brandFirst ? `${SERVICE_NAME} | ${title}` : `${title} | ${SERVICE_NAME}`
     const canonicalUrl = path ? `${SITE_URL}${path}` : null
 
     if (pageTitle !== null) {
@@ -70,7 +77,7 @@ export default function SeoMetadata({ title, description, path, noindex = false 
     return () => {
       if (pageTitle !== null) document.title = previousTitle
     }
-  }, [description, noindex, path, title])
+  }, [brandFirst, description, noindex, path, title])
 
   return null
 }
