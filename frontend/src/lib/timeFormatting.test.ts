@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { formatDateTimeInZone } from './timeFormatting'
 import i18n from '../i18n/index.ts'
 
@@ -37,5 +37,31 @@ describe('time formatting', () => {
 
     expect(formatDateTimeInZone(date, 'Asia/Tokyo', '12-hour', options)).toBe('9月25日(金) 1:05 AM')
     expect(formatDateTimeInZone(date, 'Asia/Tokyo', '12-hour', { hour: 'numeric', minute: '2-digit' })).toBe('1:05 AM')
+  })
+  it.each([
+    ['America/Vancouver', 'Etc/GMT+8', '6:00 AM'],
+    ['America/Edmonton', 'Etc/GMT+7', '7:00 AM'],
+    ['Africa/Casablanca', 'Etc/GMT-1', '1:00 PM'],
+    ['America/Winnipeg', 'Etc/GMT+6', '8:00 AM'],
+    ['America/Havana', 'Etc/GMT+5', '9:00 AM'],
+  ])('formats %s correctly with old browser data', (zone, oldZone, expected) => {
+    const NativeDateTimeFormat = Intl.DateTimeFormat
+    const spy = vi.spyOn(Intl, 'DateTimeFormat').mockImplementation(
+      (locales, options) =>
+        new NativeDateTimeFormat(locales, {
+          ...options,
+          timeZone: options?.timeZone === zone ? oldZone : options?.timeZone,
+        }),
+    )
+    try {
+      expect(
+        formatDateTimeInZone(new Date('2026-12-27T13:00:00Z'), zone, '12-hour', {
+          hour: 'numeric',
+          minute: '2-digit',
+        }),
+      ).toBe(expected)
+    } finally {
+      spy.mockRestore()
+    }
   })
 })

@@ -1,5 +1,7 @@
-export type TimeFormat = '12-hour' | '24-hour'
+import { getEffectiveTimeZone } from './timeZone.ts'
 import { getActiveIntlLocale } from '../i18n/index.ts'
+
+export type TimeFormat = '12-hour' | '24-hour'
 
 export type ZonedDateTimeOptions = Omit<Intl.DateTimeFormatOptions, 'timeZone' | 'hour12' | 'hourCycle'>
 
@@ -17,6 +19,7 @@ export function formatDateTimePartsInZone(
   timeFormat: TimeFormat,
   options: ZonedDateTimeOptions,
 ) {
+  timeZone = getEffectiveTimeZone(date, timeZone)
   const locale = getActiveIntlLocale()
   const dateOptionKeys = new Set(['weekday', 'era', 'year', 'month', 'day'])
   const timeOptionKeys = new Set(['hour', 'minute', 'second', 'fractionalSecondDigits', 'dayPeriod', 'timeZoneName'])

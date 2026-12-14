@@ -190,4 +190,23 @@ describe('world clock city state', () => {
     expect(getInstantsForLocalDateTime({ date: '2026-11-01', hour: 1, minute: 0 }, 'America/Vancouver')).toHaveLength(1)
     expect(formatUtcOffset(new Date('2026-11-01T08:00:00.000Z'), 'America/Vancouver')).toBe('UTC-7')
   })
+  it.each([
+    ['America/Vancouver', 6, 'UTC-7'],
+    ['America/Edmonton', 7, 'UTC-6'],
+    ['Africa/Casablanca', 13, 'UTC+0'],
+    ['America/Winnipeg', 8, 'UTC-5'],
+    ['America/Havana', 9, 'UTC-4'],
+  ])('keeps %s display and local time entry consistent', (zone, hour, offset) => {
+    const instant = new Date('2026-12-27T13:00:00Z')
+    expect(formatUtcOffset(instant, zone)).toBe(offset)
+    expect(formatTimelineCell(instant, zone, '24-hour').hour24).toBe(hour)
+    expect(getInstantsForLocalDateTime({ date: '2026-12-27', hour, minute: 0 }, zone)).toEqual([instant])
+  })
+
+  it('repeats the Casablanca hour when its permanent UTC rule starts', () => {
+    expect(getInstantsForLocalDateTime({ date: '2026-09-20', hour: 1, minute: 30 }, 'Africa/Casablanca')).toEqual([
+      new Date('2026-09-20T00:30:00Z'),
+      new Date('2026-09-20T01:30:00Z'),
+    ])
+  })
 })
