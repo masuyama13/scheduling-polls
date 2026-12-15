@@ -1,3 +1,4 @@
+import { getEffectiveTimeZone } from './timeZone.ts'
 import { CITY_CATALOG, type City } from '../data/cityCatalog'
 import i18n, { getActiveIntlLocale } from '../i18n/index.ts'
 import { formatDateTimeInZone, formatDateTimePartsInZone, type TimeFormat } from './timeFormatting'
@@ -29,9 +30,6 @@ export type HourlyTimelineEntry = {
 
 const DEFAULT_PRIMARY_CITY_KEY = 'vancouver'
 const DEFAULT_SECONDARY_CITY_KEY = 'toronto'
-const VANCOUVER_TIME_ZONE = 'America/Vancouver'
-const VANCOUVER_PERMANENT_TIME_ZONE = 'Etc/GMT+7'
-const VANCOUVER_PERMANENT_TIME_ZONE_START = Date.UTC(2026, 10, 1)
 
 const cityByKey = (key: unknown) =>
   typeof key === 'string' ? CITY_CATALOG.find((city) => city.key === key) : undefined
@@ -109,18 +107,10 @@ export function searchCities(query: string, selectedCities: SelectedCity[], repl
   }).slice(0, 8)
 }
 
-function effectiveTimeZone(date: Date, timeZone: string) {
-  if (timeZone === VANCOUVER_TIME_ZONE && date.getTime() >= VANCOUVER_PERMANENT_TIME_ZONE_START) {
-    return VANCOUVER_PERMANENT_TIME_ZONE
-  }
-
-  return timeZone
-}
-
 export function formatUtcOffset(date: Date, timeZone: string) {
   const offsetPart =
     new Intl.DateTimeFormat('en-US', {
-      timeZone: effectiveTimeZone(date, timeZone),
+      timeZone: getEffectiveTimeZone(date, timeZone),
       timeZoneName: 'longOffset',
     })
       .formatToParts(date)
@@ -137,7 +127,7 @@ export function formatUtcOffset(date: Date, timeZone: string) {
 }
 
 export function formatCurrentTime(date: Date, timeZone: string, timeFormat: TimeFormat = '12-hour') {
-  const effectiveZone = effectiveTimeZone(date, timeZone)
+  const effectiveZone = getEffectiveTimeZone(date, timeZone)
   const datePart = formatDateTimeInZone(date, effectiveZone, timeFormat, {
     weekday: 'short',
     month: 'short',
@@ -152,7 +142,7 @@ export function formatCurrentTime(date: Date, timeZone: string, timeFormat: Time
 }
 
 export function formatLocalTimePreview(date: Date, timeZone: string, timeFormat: TimeFormat = '12-hour') {
-  const effectiveZone = effectiveTimeZone(date, timeZone)
+  const effectiveZone = getEffectiveTimeZone(date, timeZone)
   const datePart = formatDateTimeInZone(date, effectiveZone, timeFormat, {
     weekday: 'short',
     month: 'short',
@@ -174,7 +164,7 @@ type LocalDateTime = {
 
 function dateTimeParts(date: Date, timeZone: string): LocalDateTime {
   const parts = new Intl.DateTimeFormat('en-CA', {
-    timeZone: effectiveTimeZone(date, timeZone),
+    timeZone: getEffectiveTimeZone(date, timeZone),
     year: 'numeric',
     month: '2-digit',
     day: '2-digit',
@@ -206,7 +196,7 @@ export function getDateInputValue(date: Date, timeZone: string) {
 
 export function formatLocalDateTimeInput(date: Date, timeZone: string) {
   const parts = new Intl.DateTimeFormat('en-CA', {
-    timeZone: effectiveTimeZone(date, timeZone),
+    timeZone: getEffectiveTimeZone(date, timeZone),
     year: 'numeric',
     month: '2-digit',
     day: '2-digit',
@@ -289,7 +279,7 @@ export function groupTimelineEntriesByHour(entries: HourlyTimelineEntry[]) {
 }
 
 export function formatTimelineCell(date: Date, timeZone: string, timeFormat: TimeFormat = '12-hour') {
-  const effectiveZone = effectiveTimeZone(date, timeZone)
+  const effectiveZone = getEffectiveTimeZone(date, timeZone)
   const locale = getActiveIntlLocale()
   const parts = formatDateTimePartsInZone(date, effectiveZone, timeFormat, {
     month: locale.startsWith('ja') ? 'numeric' : 'short',

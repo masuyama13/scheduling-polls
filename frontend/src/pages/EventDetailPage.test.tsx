@@ -40,6 +40,43 @@ describe('EventDetailPage', () => {
     await i18n.changeLanguage('en')
   })
 
+  it.each([
+    ['America/Vancouver', 'America/Los_Angeles', '6:00 AM'],
+    ['America/Edmonton', 'America/Denver', '7:00 AM'],
+    ['Africa/Casablanca', 'Etc/GMT-1', '1:00 PM'],
+    ['America/Winnipeg', 'America/Chicago', '8:00 AM'],
+    ['America/Havana', 'America/New_York', '9:00 AM'],
+  ])('shows Toronto 8 AM correctly in %s with outdated browser data', async (zone, oldZone, time) => {
+    const NativeDateTimeFormat = Intl.DateTimeFormat
+    const spy = vi.spyOn(Intl, 'DateTimeFormat').mockImplementation(
+      (locales, options) =>
+        new NativeDateTimeFormat(locales, {
+          ...options,
+          timeZone: options?.timeZone === zone ? oldZone : (options?.timeZone ?? zone),
+        }),
+    )
+    try {
+      mockedGet.mockResolvedValueOnce({
+        data: {
+          ...event,
+          time_zone: 'America/Toronto',
+          time_options: [{ id: 1, event_id: 1, starts_at: '2026-12-27T13:00:00.000Z' }],
+        },
+      })
+      renderPage()
+      const label = `Sun, Dec 27, 2026, ${time}`
+      const selectButton = await screen.findByRole('button', { name: `Select ${label}` })
+      fireEvent.click(selectButton)
+      const shareText = screen.getByDisplayValue(/Toronto: Sun, Dec 27, 2026 at 8:00 AM/)
+      expect((shareText as HTMLTextAreaElement).value.split('\n')[0]).toContain(`at ${time}`)
+      fireEvent.keyDown(document, { key: 'Escape' })
+      fireEvent.click(screen.getByRole('button', { name: 'Add your availability' }))
+      expect(screen.getAllByText(label).length).toBeGreaterThan(0)
+    } finally {
+      spy.mockRestore()
+    }
+  })
+
   it('shows the Event details', async () => {
     const previousTitle = document.title
     mockedGet.mockResolvedValueOnce({ data: event })
